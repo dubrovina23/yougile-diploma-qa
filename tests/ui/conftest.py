@@ -1,3 +1,4 @@
+
 import os
 from collections.abc import Iterator
 from pathlib import Path
@@ -14,14 +15,25 @@ from pages.board import Board
 def chrome() -> Iterator[WebDriver]:
     profile = os.environ.get("YOUGILE_UI_PROFILE")
     if not profile and os.environ.get("LOCALAPPDATA"):
-        profile = str(Path(os.environ["LOCALAPPDATA"]) / "YouGileDiploma" / "ChromeProfile")
+        profile = str(
+            Path(os.environ["LOCALAPPDATA"])
+            / "YouGileDiploma"
+            / "ChromeProfile"
+        )
+
     if not profile or not Path(profile).is_dir():
-        pytest.skip("Для UI-прогона нужен отдельный профиль Chrome с открытой сессией YouGile")
+        pytest.skip(
+            "Для UI-прогона нужен отдельный профиль Chrome "
+            "с открытой сессией YouGile"
+        )
+
     options = webdriver.ChromeOptions()
     options.add_argument(f"--user-data-dir={Path(profile).resolve()}")
     options.add_argument("--window-size=1600,1000")
     options.set_capability("goog:loggingPrefs", {"performance": "ALL"})
+
     driver = webdriver.Chrome(options=options)
+
     try:
         yield driver
     finally:
@@ -30,13 +42,19 @@ def chrome() -> Iterator[WebDriver]:
 
 @pytest.fixture
 def board(chrome: WebDriver) -> Iterator[Board]:
-    url = os.environ.get("YOUGILE_BOARD_URL", "https://ru.yougile.com/team/ec26751e144e/QA-Diploma-Project/Task-Management")
+    url = os.environ.get(
+        "YOUGILE_BOARD_URL",
+        "https://ru.yougile.com/team/ec26751e144e/"
+        "QA-Diploma-Project/Task-Management"
+    )
+
     page = Board(chrome, url)
     page.open()
+
     try:
         yield page
     finally:
-        pass  # временно отключили очистку для диагностики
+        page.cleanup()
 
 
 @pytest.fixture
