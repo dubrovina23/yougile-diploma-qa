@@ -1,0 +1,26 @@
+
+# Виртуальное окружение и секреты
+.venv/
+.env
+.env.*
+!.env.example
+
+# Python и Pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Allure
+allure-results/
+allure-report/
+
+# Временные результаты тестирования
+failure-results/
+YouGile-results-*.json
+YouGile-Allure-*.zip
+
+# Логи
+*.log
+
+# Локальные скриншоты ChatGPT
+Изображение ChatGPT*.png
