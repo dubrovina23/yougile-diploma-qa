@@ -27,3 +27,10 @@ YouGile-Allure-*.zip
 
 # Generated Allure reports
 allure-report-*/
+
+# Локальные архивы и снимки экрана
+*.zip
+*.rar
+*.jpg
+*.jpeg
+*.png
