@@ -24,3 +24,6 @@ YouGile-Allure-*.zip
 
 # Локальные скриншоты ChatGPT
 Изображение ChatGPT*.png
+
+# Generated Allure reports
+allure-report-*/
