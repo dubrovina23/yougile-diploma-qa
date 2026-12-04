@@ -1,8 +1,12 @@
+
 import base64
 import json
 from time import monotonic
 
-from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
+from selenium.common.exceptions import (
+    StaleElementReferenceException,
+    TimeoutException,
+)
 from selenium.webdriver import ActionChains, Chrome
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -26,8 +30,10 @@ class Board:
         self.driver.get(self.url)
         self.column("To Do")
 
-    def reopen_card_on_board(self, task_id: str, column: str, name: str) -> None:
-        """Verify the persisted card on a fresh board, including its column and title."""
+    def reopen_card_on_board(
+        self, task_id: str, column: str, name: str
+    ) -> None:
+        """Verify the saved card after reopening the board."""
         deadline = monotonic() + 60
         while True:
             self.open()
@@ -101,27 +107,43 @@ class Board:
                 frame = event["params"]["response"]
                 payload = frame["payloadData"]
                 if frame["opcode"] == 2:
-                    payload = base64.b64decode(payload).decode("utf-8", "replace")
+                    payload = base64.b64decode(payload).decode(
+                        "utf-8", "replace"
+                    )
                 if task_id in payload and name in payload:
                     return True
             return False
 
-        self.wait.until(received_update, f"Server confirmation for {task_id} ({name})")
+        self.wait.until(
+            received_update,
+            f"Server confirmation for {task_id} ({name})"
+        )
 
     def scroll_columns(self, driver) -> None:
         # Only a window of cards is rendered in long columns.
-        driver.execute_script("""
-            for (const el of document.querySelectorAll('.column-scroll-wrapper')) {
+        driver.execute_script(
+            """
+            for (const el of document.querySelectorAll(
+                '.column-scroll-wrapper'
+            )) {
                 if (el.clientHeight && el.scrollHeight > el.clientHeight) {
                     const bottom = el.scrollHeight - el.clientHeight;
                     el.scrollTop = el.scrollTop >= bottom - 1
-                        ? 0 : Math.min(bottom, el.scrollTop + el.clientHeight * 0.8);
+                        ? 0
+                        : Math.min(
+                            bottom,
+                            el.scrollTop + el.clientHeight * 0.8
+                        );
                 }
             }
-        """)
+            """
+        )
 
     def card(self, task_id: str) -> WebElement:
-        selector = f"[data-testid='board-task-card'][data-task-id='{task_id}']"
+        selector = (
+            f"[data-testid='board-task-card']"
+            f"[data-task-id='{task_id}']"
+        )
 
         def visible_card(driver):
             for card in driver.find_elements(By.CSS_SELECTOR, selector):
@@ -130,7 +152,9 @@ class Board:
             self.scroll_columns(driver)
             return False
 
-        return self.wait.until(visible_card, f"Card {task_id} on the board")
+        return self.wait.until(
+            visible_card, f"Card {task_id} on the board"
+        )
 
     def check_card(
         self,
@@ -182,7 +206,10 @@ class Board:
 
             return title.text.strip() == name
 
-        self.wait.until(card_is_correct, f"Expected {name} ({task_id}) in {column}")
+        self.wait.until(
+            card_is_correct,
+            f"Expected {name} ({task_id}) in {column}"
+        )
 
     def open_card(self, task_id: str) -> None:
         self.card(task_id).find_element(
