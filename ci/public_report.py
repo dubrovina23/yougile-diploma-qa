@@ -34,6 +34,28 @@ def export(raw, out):
         raise ValueError("Incomplete API run")
 
 
+def diploma_report(snapshot, out):
+    cases = json.loads(snapshot.read_text(encoding="utf-8"))
+    out.mkdir()
+    for case in cases:
+        name = case["name"]
+        api = name.startswith("API-")
+        group = "tests.api" if api else "tests.ui"
+        module = "test_tasks" if api else "test_tasks_ui"
+        story = "Управление задачами YouGile" if api else "Управление задачами на доске YouGile"
+        uid = str(uuid5(NAMESPACE_URL, name))
+        result = {key: case[key] for key in ("name", "status", "start", "stop")}
+        result.update(uuid=uid, historyId=uid, fullName=f"{group}.{module}#{name}")
+        result["steps"] = [
+            {key: step[key] for key in ("name", "status", "start", "stop")}
+            for step in case["steps"]
+        ]
+        labels = {"parentSuite": group, "suite": module, "story": story,
+                  "package": f"{group}.{module}", "language": "python", "framework": "pytest"}
+        result["labels"] = [{"name": key, "value": value} for key, value in labels.items()]
+        (out / f"{uid}-result.json").write_text(json.dumps(result), encoding="utf-8")
+
+
 def audit(site):
     if not (site / "index.html").is_file():
         raise ValueError("Report missing")
@@ -57,6 +79,8 @@ def audit(site):
 if __name__ == "__main__":
     if sys.argv[1] == "export":
         export(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif sys.argv[1] == "diploma":
+        diploma_report(Path(sys.argv[2]), Path(sys.argv[3]))
     elif sys.argv[1] == "audit":
         audit(Path(sys.argv[2]))
     else:

@@ -1,6 +1,10 @@
 name: Publish Allure API report
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ci/diploma-run-2026-12-04.json
 
 permissions: {}
 concurrency:
@@ -43,7 +47,9 @@ jobs:
       - name: Build from approved fields only
         run: |
           python ci/public_report.py export "$RUNNER_TEMP/raw" "$RUNNER_TEMP/public-results"
-          "$RUNNER_TEMP/allure-2.46.2/bin/allure" generate "$RUNNER_TEMP/public-results" -o "$RUNNER_TEMP/site"
+          python ci/public_report.py diploma ci/diploma-run-2026-12-04.json "$RUNNER_TEMP/diploma"
+          "$RUNNER_TEMP/allure-2.46.2/bin/allure" generate "$RUNNER_TEMP/diploma" -o "$RUNNER_TEMP/site"
+          "$RUNNER_TEMP/allure-2.46.2/bin/allure" generate "$RUNNER_TEMP/public-results" -o "$RUNNER_TEMP/site/api"
       - name: Inspect every file before upload
         env:
           YOUGILE_API_KEY: ${{ secrets.YOUGILE_API_KEY }}
